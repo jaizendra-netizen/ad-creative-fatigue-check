@@ -1,0 +1,59 @@
+#!/usr/bin/env php
+<?php
+declare(strict_types=1);
+
+require __DIR__ . '/../src/AdCreativeFatigueCheck.php';
+
+use OneGTMLab\AdCreativeFatigueCheck\AdCreativeFatigueCheck as Check;
+
+$usage = "usage: ad-creative-fatigue-check [--drop PERCENT] weekly.csv\nColumns: creative, week (yyyy-mm-dd), impressions, clicks. --drop is set by you (default 20). More: https://www.onegtmlab.dev/glossary/linkedin-thought-leader-ads\n";
+$args = array_slice($argv, 1);
+if (!$args || in_array('-h', $args, true) || in_array('--help', $args, true)) {
+    fwrite(STDERR, $usage);
+    exit(2);
+}
+$file = null;
+$dropText = null;
+for ($i = 0; $i < count($args); $i++) {
+    $a = $args[$i];
+    if ($a === '--drop') {
+        if (!isset($args[$i + 1])) {
+            fwrite(STDERR, "error: --drop needs a value\n");
+            exit(2);
+        }
+        $dropText = $args[++$i];
+    } elseif (str_starts_with($a, '--drop=')) {
+        $dropText = substr($a, 7);
+    } elseif (str_starts_with($a, '-')) {
+        fwrite(STDERR, "error: unknown option $a\n");
+        exit(2);
+    } elseif ($file === null) {
+        $file = $a;
+    } else {
+        fwrite(STDERR, "error: give exactly one CSV file\n");
+        exit(2);
+    }
+}
+if ($file === null) {
+    fwrite(STDERR, "error: give a CSV file\n");
+    exit(2);
+}
+try {
+    $drop = $dropText === null ? Check::DEFAULT_DROP : Check::parseDrop($dropText);
+} catch (InvalidArgumentException $e) {
+    fwrite(STDERR, 'error: ' . $e->getMessage() . "\n");
+    exit(1);
+}
+$text = is_file($file) ? @file_get_contents($file) : false;
+if ($text === false) {
+    fwrite(STDERR, "error: cannot read $file\n");
+    exit(2);
+}
+try {
+    $rows = Check::parseCsv($text);
+} catch (InvalidArgumentException $e) {
+    fwrite(STDERR, 'error: ' . $e->getMessage() . "\n");
+    exit(1);
+}
+echo Check::render(Check::analyze($rows, $drop));
+exit(0);

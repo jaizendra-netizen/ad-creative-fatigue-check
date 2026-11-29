@@ -1,0 +1,14 @@
+{
+  "name": "jaizendra-netizen/ad-creative-fatigue-check",
+  "description": "PHP CLI and library: flag the weeks where an ad creative's click-through rate drops below its own earlier average by more than a threshold you set.",
+  "type": "project",
+  "license": "MIT",
+  "homepage": "https://www.onegtmlab.dev/glossary/linkedin-thought-leader-ads",
+  "keywords": ["linkedin-thought-leader-ads", "ad-creative", "ctr", "fatigue", "gtm", "onegtmlab"],
+  "authors": [{"name": "OneGTMLab", "homepage": "https://www.onegtmlab.dev"}],
+  "require": { "php": ">=8.1" },
+  "autoload": { "psr-4": { "OneGTMLab\\AdCreativeFatigueCheck\\": "src/" } },
+  "bin": ["bin/ad-creative-fatigue-check"],
+  "scripts": { "test": "php tests/run.php" },
+  "support": { "source": "https://github.com/jaizendra-netizen/ad-creative-fatigue-check" }
+}
